@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>SwiftCertifiedUser.practice</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;900&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg-void:#16171c;
+    --bg-editor:#1d1f26;
+    --bg-surface:#23252d;
+    --bg-elevated:#2b2e38;
+    --bg-elevated-hover:#333644;
+    --border:#383b46;
+    --border-soft:#2c2f39;
+    --text-primary:#e6e7eb;
+    --text-secondary:#8b90a0;
+    --text-faint:#5b5f6d;
+    --accent-key:#fc5fa3;
+    --accent-key-dim:#fc5fa333;
+    --accent-type:#5dd8ff;
+    --accent-type-dim:#5dd8ff26;
+    --accent-good:#7fd88f;
+    --accent-good-dim:#7fd88f1f;
+    --accent-good-border:#4d9c5c;
+    --accent-bad:#ff7b72;
+    --accent-bad-dim:#ff7b721f;
+    --accent-bad-border:#c14d46;
+    --mono: 'JetBrains Mono', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+    --sans: 'Tajawal', -apple-system, 'Segoe UI', sans-serif;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;}
+  body{
+    background:
+      radial-gradient(1200px 600px at 15% -10%, #22283a55, transparent 60%),
+      radial-gradient(1000px 500px at 110% 10%, #3a1f3a44, transparent 55%),
+      var(--bg-void);
+    color:var(--text-primary);
+    font-family:var(--sans);
+    min-height:100vh;
+    display:flex;
+    align-items:flex-start;
+    justify-content:center;
+    padding:28px 16px 60px;
+  }
+  .app{
+    width:100%;
+    max-width:1040px;
+    display:flex;
+    flex-direction:column;
+    gap:0;
+  }
+
+  /* ===== Toolbar ===== */
+  .toolbar{
+    background:linear-gradient(#2a2c35, #24262e);
+    border:1px solid var(--border);
+    border-bottom:none;
+    border-radius:14px 14px 0 0;
+    padding:12px 16px;
+    display:flex;
+    align-items:center;
+    gap:14px;
+    flex-wrap:wrap;
+  }
+  .traffic{display:flex; gap:7px; align-items:center; direction:ltr;}
+  .traffic span{width:11px;height:11px;border-radius:50%;display:inline-block;}
+  .traffic .r{background:#ff5f56;}
+  .traffic .y{background:#ffbd2e;}
+  .traffic .g{background:#27c93f;}
+  .project-title{
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--text-secondary);
+    white-space:nowrap;
+    direction:ltr;
+  }
+  .project-title b{color:var(--text-primary); font-weight:600;}
+  .toolbar-spacer{flex:1;}
+
+  .scheme-tabs{
+    display:flex;
+    gap:4px;
+    background:var(--bg-surface);
+    padding:4px;
+    border-radius:9px;
+    border:1px solid var(--border-soft);
+    flex-wrap:wrap;
+  }
+  .tab{
+    font-family:var(--sans);
+    font-weight:700;
+    font-size:12.5px;
+    color:var(--text-secondary);
+    background:transparent;
+    border:none;
+    border-radius:6px;
+    padding:6px 12px;
+    cursor:pointer;
+    transition:.15s ease;
+  }
+  .tab:hover{color:var(--text-primary);}
+  .tab.active{
+    background:var(--accent-key);
+    color:#1b0e14;
+  }
+
+  .status-build{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--text-secondary);
+    direction:ltr;
+    white-space:nowrap;
+  }
+  .status-build .ok{color:var(--accent-good); font-weight:600;}
+  .status-build .bad{color:var(--accent-bad); font-weight:600;}
+
+  .icon-btn{
+    background:var(--bg-surface);
+    border:1px solid var(--border-soft);
+    color:var(--text-secondary);
+    border-radius:7px;
+    width:30px;height:30px;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    font-size:14px;
+    transition:.15s ease;
+  }
+  .icon-btn:hover{color:var(--text-primary); border-color:var(--accent-key);}
+
+  /* ===== Progress rail ===== */
+  .progress-rail{
+    height:4px;
+    background:var(--bg-surface);
+    border-inline:1px solid var(--border);
+  }
+  .progress-fill{
+    height:100%;
+    width:0%;
+    background:linear-gradient(90deg, var(--accent-type), var(--accent-key));
+    transition:width .35s cubic-bezier(.4,0,.2,1);
+  }
+
+  /* ===== Main editor card ===== */
+  .editor-shell{
+    background:var(--bg-editor);
+    border:1px solid var(--border);
+    border-top:none;
+    border-radius:0 0 14px 14px;
+    padding:18px 18px 20px;
+  }
+
+  .breadcrumb{
+    font-family:var(--mono);
+    font-size:12px;
+    color:var(--text-faint);
+    margin-bottom:14px;
+    direction:ltr;
+    text-align:left;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    flex-wrap:wrap;
+  }
+  .breadcrumb .sep{color:var(--text-faint); opacity:.5;}
+  .breadcrumb .current{color:var(--accent-type);}
+
+  .code-card{
+    background:var(--bg-surface);
+    border:1px solid var(--border-soft);
+    border-radius:12px;
+    overflow:hidden;
+    direction:ltr;
+    padding:20px 22px 22px;
+  }
+  .quiz-grid{
+    display:grid;
+    grid-template-columns:minmax(240px, 1fr) minmax(280px, 1.15fr);
+    gap:22px 28px;
+    align-items:start;
+  }
+  .question-pane{
+    min-width:0;
+    padding-top:2px;
+  }
+  .answers-pane{
+    min-width:0;
+  }
+
+  .q-tag{
+    font-family:var(--mono);
+    font-size:11px;
+    font-weight:600;
+    color:var(--accent-key);
+    background:var(--accent-key-dim);
+    border:1px solid #fc5fa340;
+    display:inline-block;
+    padding:2px 8px;
+    border-radius:5px;
+    margin-bottom:12px;
+    letter-spacing:.03em;
+  }
+
+  .comment-block{
+    font-family:var(--mono);
+    font-size:16px;
+    line-height:1.7;
+    color:#c9cddb;
+    margin:0;
+  }
+  .comment-block .slashes{color:var(--accent-good); opacity:.65; margin-inline-end:6px;}
+
+  .switch-kw{
+    font-family:var(--mono);
+    font-size:13px;
+    color:var(--text-faint);
+    margin-bottom:8px;
+  }
+  .switch-kw .k{color:var(--accent-key);}
+  .switch-kw .v{color:var(--accent-type);}
+
+  .cases{
+    display:flex;
+    flex-direction:column;
+    gap:7px;
+    margin-inline-start:14px;
+    padding-inline-start:14px;
+    border-inline-start:2px solid var(--border-soft);
+  }
+
+  .case-row{
+    background:var(--bg-elevated);
+    border:1px solid var(--border-soft);
+    border-radius:9px;
+    padding:11px 14px;
+    display:flex;
+    align-items:baseline;
+    gap:9px;
+    cursor:pointer;
+    transition:background .12s ease, border-color .12s ease, transform .08s ease;
+    font-family:var(--mono);
+    font-size:14px;
+  }
+  .case-row:hover{background:var(--bg-elevated-hover); border-color:#4a4e5c;}
+  .case-row:active{transform:scale(.995);}
+  .case-row .kw{color:var(--accent-key); flex-shrink:0;}
+  .case-row .letter{color:var(--accent-type); flex-shrink:0;}
+  .case-row .colon{color:var(--text-faint); flex-shrink:0;}
+  .case-row .opt-text{
+    font-family:var(--sans);
+    font-weight:500;
+    color:var(--text-primary);
+    font-size:14.5px;
+    line-height:1.5;
+  }
+  .case-row .badge{margin-inline-start:auto; font-size:15px; flex-shrink:0;}
+
+  .case-row.disabled{cursor:default;}
+  .case-row.correct{
+    background:var(--accent-good-dim);
+    border-color:var(--accent-good-border);
+  }
+  .case-row.correct .letter{color:var(--accent-good);}
+  .case-row.wrong{
+    background:var(--accent-bad-dim);
+    border-color:var(--accent-bad-border);
+  }
+  .case-row.wrong .letter{color:var(--accent-bad);}
+  .case-row.muted{opacity:.55;}
+
+  .explain-box{
+    margin-top:18px;
+    padding:13px 15px;
+    background:var(--bg-void);
+    border:1px dashed var(--border);
+    border-radius:9px;
+    font-family:var(--sans);
+    font-size:14px;
+    line-height:1.85;
+    color:var(--text-secondary);
+    direction:rtl;
+    text-align:right;
+    animation:fadein .25s ease;
+    grid-column:1 / -1;
+  }
+  .explain-box .tag{
+    font-family:var(--mono);
+    font-size:11px;
+    font-weight:700;
+    color:var(--text-faint);
+    direction:ltr;
+    display:block;
+    margin-bottom:6px;
+    letter-spacing:.05em;
+  }
+  .explain-box.correct-tone{border-color:var(--accent-good-border);}
+  .explain-box.wrong-tone{border-color:var(--accent-bad-border);}
+  @keyframes fadein{
+    from{opacity:0; transform:translateY(-4px);}
+    to{opacity:1; transform:translateY(0);}
+  }
+
+  /* ===== nav controls ===== */
+  .nav-controls{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:10px;
+    margin-top:18px;
+    flex-wrap:wrap;
+  }
+  .nav-btn{
+    font-family:var(--sans);
+    font-weight:700;
+    font-size:13.5px;
+    background:var(--bg-surface);
+    color:var(--text-primary);
+    border:1px solid var(--border);
+    border-radius:9px;
+    padding:9px 18px;
+    cursor:pointer;
+    transition:.15s ease;
+  }
+  .nav-btn:hover:not(:disabled){border-color:var(--accent-key); color:var(--accent-key);}
+  .nav-btn:disabled{opacity:.35; cursor:not-allowed;}
+  .nav-btn.primary{
+    background:var(--accent-key);
+    border-color:var(--accent-key);
+    color:#1b0e14;
+  }
+  .nav-btn.primary:hover{opacity:.9; color:#1b0e14;}
+
+  .counter{
+    font-family:var(--mono);
+    font-size:12.5px;
+    color:var(--text-faint);
+  }
+
+  /* ===== summary footer ===== */
+  .stats-strip{
+    display:flex;
+    gap:10px;
+    margin-top:14px;
+    flex-wrap:wrap;
+  }
+  .stat-chip{
+    flex:1;
+    min-width:120px;
+    background:var(--bg-surface);
+    border:1px solid var(--border-soft);
+    border-radius:9px;
+    padding:9px 12px;
+    text-align:center;
+  }
+  .stat-chip .num{
+    font-family:var(--mono);
+    font-size:17px;
+    font-weight:700;
+    color:var(--text-primary);
+    display:block;
+  }
+  .stat-chip .lbl{
+    font-size:11px;
+    color:var(--text-faint);
+    margin-top:2px;
+  }
+
+  .hint{
+    text-align:center;
+    color:var(--text-faint);
+    font-size:11.5px;
+    margin-top:16px;
+    font-family:var(--sans);
+  }
+  .hint kbd{
+    font-family:var(--mono);
+    background:var(--bg-surface);
+    border:1px solid var(--border-soft);
+    border-radius:4px;
+    padding:1px 5px;
+    color:var(--text-secondary);
+  }
+
+  @media (max-width:820px){
+    .quiz-grid{
+      grid-template-columns:1fr;
+      gap:16px;
+    }
+  }
+  @media (max-width:640px){
+    .toolbar{gap:10px;}
+    .code-card{padding:16px 14px 18px;}
+    .cases{margin-inline-start:4px; padding-inline-start:8px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <div class="toolbar">
+    <div class="traffic"><span class="r"></span><span class="y"></span><span class="g"></span></div>
+    <div class="project-title"><b>SwiftCertifiedUser</b>.practice</div>
+    <div class="toolbar-spacer"></div>
+    <div class="scheme-tabs" id="schemeTabs">
+      <button class="tab active" data-filter="all">الكل</button>
+      <button class="tab" data-filter="0">Xcode</button>
+      <button class="tab" data-filter="1">Swift</button>
+      <button class="tab" data-filter="2">SwiftUI</button>
+    </div>
+    <div class="status-build" id="statusBuild">0 / 150 &nbsp;·&nbsp; <span class="ok">✓ 0</span> <span class="bad">✗ 0</span></div>
+    <button class="icon-btn" id="resetBtn" title="إعادة تعيين كل الإجابات">↺</button>
+  </div>
+
+  <div class="progress-rail"><div class="progress-fill" id="progressFill"></div></div>
+
+  <div class="editor-shell">
+    <div class="breadcrumb" id="breadcrumb">
+      <span>App​Development​With​Swift</span><span class="sep">›</span><span id="crumbSection">Xcode Developer Tools</span><span class="sep">›</span><span class="current" id="crumbQ">Q1</span>
+    </div>
+
+    <div class="code-card">
+      <div class="quiz-grid">
+        <div class="question-pane">
+          <span class="q-tag" id="qTag">السؤال 1 من 150</span>
+          <div class="comment-block"><span class="slashes">//</span><span id="questionText"></span></div>
+        </div>
+
+        <div class="answers-pane">
+          <div class="switch-kw"><span class="k">switch</span> <span class="v">answer</span> {</div>
+          <div class="cases" id="casesWrap"></div>
+          <div class="switch-kw" style="margin-top:6px; margin-bottom:0;">}</div>
+        </div>
+
+        <div id="explainBox" class="explain-box" hidden>
+          <span class="tag">// EXPLANATION</span>
+          <span id="explainText"></span>
+        </div>
+      </div>
+    </div>
+
+    <div class="nav-controls">
+      <button class="nav-btn" id="prevBtn">‹ السابق</button>
+      <span class="counter" id="counterText">1 / 150</span>
+      <button class="nav-btn primary" id="nextBtn">التالي ›</button>
+    </div>
+
+    <div class="stats-strip">
+      <div class="stat-chip"><span class="num" id="statAnswered">0</span><span class="lbl">اتحل</span></div>
+      <div class="stat-chip"><span class="num" id="statCorrect" style="color:var(--accent-good)">0</span><span class="lbl">صح</span></div>
+      <div class="stat-chip"><span class="num" id="statWrong" style="color:var(--accent-bad)">0</span><span class="lbl">غلط</span></div>
+      <div class="stat-chip"><span class="num" id="statPercent">—</span><span class="lbl">النسبة</span></div>
+    </div>
+
+    <div class="hint">دوس على أي اختيار عشان تشوف لو صح ولا غلط، أو استخدم <kbd>A</kbd> <kbd>B</kbd> <kbd>C</kbd> <kbd>D</kbd> و<kbd>←</kbd> <kbd>→</kbd></div>
+  </div>
+</div>
+
+<script>
+const QUESTIONS = [{"id": 201, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What does Xcode's code completion (autocomplete) suggest as you type?", "options": {"A": "Random code snippets", "B": "Only comments", "C": "Only file names", "D": "Possible symbols, types, and syntax matching what you're typing"}, "correct": "D", "explanation": "بيقترح رموز وأنواع وصيغ مطابقة لللي بتكتبه لحظة بلحظة."}, {"id": 202, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What is a \"Fix-it\" in Xcode?", "options": {"A": "A Git merge tool", "B": "A suggested automatic correction for a compiler error or warning", "C": "A type of breakpoint", "D": "A tool to fix crashes at runtime"}, "correct": "B", "explanation": "اقتراح تلقائي لتصحيح خطأ أو تحذير، وبتقدر تطبقه بدوسة زرار واحدة."}, {"id": 203, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "Which shortcut opens the Quick Documentation window for a selected symbol?", "options": {"A": "Cmd+Shift+0", "B": "Cmd+B", "C": "Cmd+.", "D": "Cmd+R"}, "correct": "A", "explanation": "بيفتح نافذة توثيق كاملة للرمز المحدد."}, {"id": 204, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "Where do you configure custom keyboard shortcuts in Xcode?", "options": {"A": "Product > Scheme", "B": "File > New", "C": "Debug navigator", "D": "Xcode > Settings > Key Bindings"}, "correct": "D", "explanation": "بتحددها من Xcode > Settings > Key Bindings."}, {"id": 205, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What can you configure in a scheme's \"Arguments\" tab?", "options": {"A": "Git branches", "B": "Build phases", "C": "The app icon", "D": "Launch arguments and environment variables passed when running the app"}, "correct": "D", "explanation": "بتحدد فيها arguments وenvironment variables تتبعت للتطبيق وقت التشغيل."}, {"id": 206, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What does the \"Devices and Simulators\" window (Window menu) let you manage?", "options": {"A": "Connected physical devices and available simulators", "B": "Only Git remotes", "C": "Only build settings", "D": "Only breakpoints"}, "correct": "A", "explanation": "بتدير منها الأجهزة الحقيقية المتوصلة والسيميوليتورز المتاحة."}, {"id": 207, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "Where would you add or edit localized strings for multiple languages?", "options": {"A": "In Info.plist only", "B": "In a `.strings` file (e.g., Localizable.strings)", "C": "In the Debug navigator", "D": "In Build Settings only"}, "correct": "B", "explanation": "بتضيفها في ملف .strings زي Localizable.strings."}, {"id": 208, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What is Xcode's Structure/Outline view (accessible from the jump bar) used for?", "options": {"A": "Viewing Git history", "B": "Managing breakpoints", "C": "Quickly navigating between methods and properties in the current file", "D": "Managing simulators"}, "correct": "C", "explanation": "بيديك مخطط سريع بكل الدوال والخصائص في الملف الحالي عشان تقفز بينهم بسهولة."}, {"id": 209, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "In the Source Control navigator, what does a comparison/diff view show?", "options": {"A": "The difference between the current file and a previous committed version", "B": "The build time", "C": "The app's memory usage", "D": "The simulator list"}, "correct": "A", "explanation": "بيوريك الفرق بين نسخة الملف الحالية ونسخة سابقة اتعمل لها commit."}, {"id": 210, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What is a \"Build Phase\" in a target's settings?", "options": {"A": "A Git branch", "B": "A type of breakpoint", "C": "A step in a debugging session", "D": "A stage in the build process, such as Compile Sources or Copy Bundle Resources"}, "correct": "D", "explanation": "الـ Build Phase هي مرحلة من مراحل عملية البناء زي Compile Sources أو Copy Bundle Resources."}, {"id": 211, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What does adding a \"Run Script\" build phase let you do?", "options": {"A": "Run unit tests only", "B": "Delete files from the project", "C": "Run the app automatically", "D": "Execute a custom shell script as part of the build process"}, "correct": "D", "explanation": "بتضيف مرحلة Run Script بتخليك تشغّل سكريبت شل مخصص كجزء من عملية البناء."}, {"id": 212, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What is Xcode Cloud primarily used for?", "options": {"A": "Editing source code remotely", "B": "Writing SwiftUI previews", "C": "Managing Info.plist", "D": "Continuous integration: automatically building, testing, and distributing apps"}, "correct": "D", "explanation": "Xcode Cloud بيستخدم للـ CI: بناء واختبار وتوزيع التطبيق تلقائيًا."}, {"id": 213, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What does a provisioning profile do?", "options": {"A": "Links a developer/app identity with device and entitlement information for running on real devices", "B": "Stores localized strings", "C": "Manages breakpoints", "D": "Stores UI colors"}, "correct": "A", "explanation": "provisioning profile بيربط هوية المطور/التطبيق مع بيانات الجهاز والصلاحيات عشان تشغل على جهاز حقيقي."}, {"id": 214, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What is TestFlight primarily used for?", "options": {"A": "Managing Git branches", "B": "Editing storyboards", "C": "Distributing beta builds of an app to testers", "D": "Writing unit tests"}, "correct": "C", "explanation": "TestFlight بيستخدم لتوزيع نسخ تجريبية (beta) من التطبيق على المختبرين."}, {"id": 215, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What does the Debug Memory Graph tool help you find?", "options": {"A": "Retain cycles and memory leaks visually", "B": "CPU usage over time", "C": "Network request timing", "D": "Build errors"}, "correct": "A", "explanation": "أداة Debug Memory Graph بتساعدك تكتشف حلقات المراجع وتسريبات الميموري بصريًا."}, {"id": 216, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What does View Debugging (the 3D view hierarchy tool) let you do?", "options": {"A": "Inspect and rotate a 3D representation of your app's view hierarchy at runtime", "B": "Edit build settings", "C": "Manage simulators", "D": "View console logs only"}, "correct": "A", "explanation": "View Debugging (شجرة الـ 3D) بتديك تمثيل ثلاثي الأبعاد لشجرة الـ views وقت التشغيل تقدر تدوره وتتفحصه."}, {"id": 217, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What is the Accessibility Inspector used for?", "options": {"A": "Viewing crash logs", "B": "Managing breakpoints", "C": "Checking your app's compliance and support for accessibility features like VoiceOver", "D": "Editing Info.plist"}, "correct": "C", "explanation": "Accessibility Inspector بيفحص مدى دعم تطبيقك لميزات إمكانية الوصول زي VoiceOver."}, {"id": 218, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What does a Symbolic Breakpoint do?", "options": {"A": "Only works with Swift, not Objective-C", "B": "Pauses execution whenever a specific function/method is called, even in system frameworks", "C": "Pauses only on your own code", "D": "Deletes the function"}, "correct": "B", "explanation": "الـ Symbolic Breakpoint بيوقف التنفيذ لما function معينة تتنادى، حتى لو جوه فريمووركات النظام."}, {"id": 219, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What does an Exception Breakpoint do?", "options": {"A": "Pauses execution whenever an exception is thrown, anywhere in the app", "B": "Only pauses on network errors", "C": "Deletes exceptions automatically", "D": "Only works in Release builds"}, "correct": "A", "explanation": "الـ Exception Breakpoint بيوقف التنفيذ لما أي استثناء يترمي في أي مكان بالتطبيق."}, {"id": 220, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What is the purpose of `// MARK:` comments in Swift code?", "options": {"A": "They cause a compiler error", "B": "They are required for every file", "C": "They disable a block of code", "D": "They organize code and create labeled sections that appear in the jump bar/minimap"}, "correct": "D", "explanation": "بتنظم الكود وتظهر كأقسام واضحة في الـ jump bar والـ minimap."}, {"id": 221, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What does `#warning(\"message\")` do in Swift?", "options": {"A": "Runs a script", "B": "Produces a custom compiler warning at that location", "C": "Deletes the line", "D": "Crashes the app"}, "correct": "B", "explanation": "#warning بينتج تحذير مخصص من الـ compiler في المكان ده."}, {"id": 222, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What does `#error(\"message\")` do in Swift?", "options": {"A": "Produces a custom compiler warning", "B": "Only shows at runtime", "C": "Does nothing", "D": "Produces a compiler error that stops the build, with your custom message"}, "correct": "D", "explanation": "#error بينتج خطأ من الـ compiler بيوقف البناء برسالتك المخصصة."}, {"id": 223, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What are Code Snippets in Xcode used for?", "options": {"A": "Saving reusable chunks of code you can quickly insert via autocomplete", "B": "Managing breakpoints", "C": "Managing simulators", "D": "Storing images"}, "correct": "A", "explanation": "Code Snippets بتخزن فيها أجزاء كود قابلة لإعادة الاستخدام وتقدر تدرجها بسرعة من الـ autocomplete."}, {"id": 224, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What does \"Open Quickly\" (Cmd+Shift+O) let you do?", "options": {"A": "Open Git settings", "B": "Open Instruments", "C": "Quickly open any file or symbol in the project by typing part of its name", "D": "Open the simulator"}, "correct": "C", "explanation": "Open Quickly بيخليك تفتح أي ملف أو رمز بسرعة بكتابة جزء من اسمه."}, {"id": 225, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What is the \"Related Items\" menu (small icon in the jump bar) used for?", "options": {"A": "Navigating to files related to the current one, like callers, subclasses, or counterparts", "B": "Managing breakpoints", "C": "Viewing the console", "D": "Managing schemes"}, "correct": "A", "explanation": "قائمة Related Items بتساعدك تتنقل لملفات مرتبطة بالملف الحالي زي المستدعين أو الأصناف الفرعية."}, {"id": 226, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "When creating a new file (File > New > File), what does Xcode ask you to choose first?", "options": {"A": "A Git branch", "B": "A simulator", "C": "A build setting", "D": "A file template appropriate to the type of file (Swift file, SwiftUI View, etc.)"}, "correct": "D", "explanation": "بيسألك تختار قالب ملف مناسب لنوع الملف اللي عايز تعمله."}, {"id": 227, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What is the safest way to rename a Swift file that's part of an Xcode project?", "options": {"A": "Rename it directly in Finder", "B": "Delete and recreate it", "C": "Use Xcode's rename refactoring (right-click > Refactor > Rename) so references update too", "D": "Renaming isn't supported"}, "correct": "C", "explanation": "أفضل طريقة إنك تستخدم إعادة التسمية من Xcode (Refactor > Rename) عشان كل الإشارات تتحدث معاها."}, {"id": 228, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What does Xcode's Refactor > Extract Method do?", "options": {"A": "Pulls a selected block of code out into its own separate function", "B": "Merges two files", "C": "Deletes unused code", "D": "Renames a variable only"}, "correct": "A", "explanation": "Extract Method بياخد جزء من الكود المحدد ويطلعه في function منفصلة بذاتها."}, {"id": 229, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What does the Organizer window (Window > Organizer) show?", "options": {"A": "Only the simulator list", "B": "Crash reports, energy/performance logs, and archives for your apps", "C": "Only source code", "D": "Only Git commits"}, "correct": "B", "explanation": "نافذة الـ Organizer بتوريك تقارير الكراش وسجلات الأداء وأرشيفات تطبيقاتك."}, {"id": 230, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What is App Thinning / app size reporting used for?", "options": {"A": "Speeding up compilation", "B": "Making the source code shorter", "C": "Understanding and reducing the download/install size of your app for different devices", "D": "Managing breakpoints"}, "correct": "C", "explanation": "App Thinning بيساعدك تفهم وتقلل حجم تحميل/تثبيت التطبيق على أجهزة مختلفة."}, {"id": 231, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What does enabling \"Slow Animations\" in the Simulator's Debug menu help with?", "options": {"A": "Making the app run faster", "B": "Testing low battery mode", "C": "Slowing down animations so you can inspect transitions and timing more closely", "D": "Testing network speed"}, "correct": "C", "explanation": "تفعيل Slow Animations بيبطئ الحركات عشان تقدر تتفحص التفاصيل والتوقيت بدقة."}, {"id": 232, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What does the small icon in the gutter next to the last executed line represent while paused?", "options": {"A": "A build error", "B": "A marker showing the last executed line during a debugging pause", "C": "A warning", "D": "Nothing, it's decorative"}, "correct": "B", "explanation": "الأيقونة الصغيرة في الـ gutter بتحدد آخر سطر اتنفذ وقت التوقف عند breakpoint."}, {"id": 233, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What is the purpose of adding capabilities like \"Background Modes\" or \"App Groups\" in Signing & Capabilities?", "options": {"A": "They only affect App Store pricing", "B": "They enable specific system features/entitlements your app needs, like sharing data between apps or running tasks in the background", "C": "They style the UI", "D": "They manage Git"}, "correct": "B", "explanation": "capabilities زي Background Modes أو App Groups بتفعّل ميزات/صلاحيات نظام معينة يحتاجها تطبيقك."}, {"id": 234, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What happens when you enable a Behavior in Xcode's preferences for \"Build Succeeds\"?", "options": {"A": "It deletes old builds", "B": "Xcode can trigger custom actions (like a sound or notification) automatically when a build succeeds", "C": "It changes the app icon", "D": "It disables warnings"}, "correct": "B", "explanation": "تفعيل Behavior لـ Build Succeeds بيخلي Xcode ينفذ إجراء مخصص (زي صوت أو إشعار) تلقائيًا لما البناء ينجح."}, {"id": 235, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What is a Widget Extension target used for in Xcode?", "options": {"A": "Adding home-screen/lock-screen widgets to accompany your app", "B": "Adding a new simulator", "C": "Adding unit tests", "D": "Adding a new scheme only"}, "correct": "A", "explanation": "هدف Widget Extension بتضيف بيه ويدجت للشاشة الرئيسية أو شاشة القفل مرافق لتطبيقك."}, {"id": 236, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What is `xcodebuild` primarily used for?", "options": {"A": "Managing breakpoints visually", "B": "Building and testing Xcode projects from the command line, useful for automation/CI", "C": "Writing Swift Playgrounds", "D": "Editing SwiftUI previews"}, "correct": "B", "explanation": "xcodebuild بيستخدم لبناء واختبار مشاريع Xcode من سطر الأوامر، مفيد للأتمتة والـ CI."}, {"id": 237, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What does Xcode's Comparison View in the editor let you view side-by-side?", "options": {"A": "Only images", "B": "Only Info.plist", "C": "The current version of a file against another version (e.g., from Git history)", "D": "Two unrelated files only"}, "correct": "C", "explanation": "Comparison View بتوريك نسخة الملف الحالية جنب نسخة تانية منه (زي من تاريخ Git)."}, {"id": 238, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What is the purpose of a `.gitignore` file in an Xcode project?", "options": {"A": "It manages simulators", "B": "It stores source code", "C": "It's required for the app to compile", "D": "It lists files/folders that Git should not track, like build artifacts"}, "correct": "D", "explanation": ".gitignore بيحدد الملفات/المجلدات اللي متتبعش من Git، زي ملفات البناء."}, {"id": 239, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What happens if you enable \"Automatically manage signing\" for a target?", "options": {"A": "It only works in Simulator", "B": "Xcode handles creating and updating provisioning profiles and certificates for you", "C": "It removes the need for an Apple ID", "D": "It disables all code signing"}, "correct": "B", "explanation": "تفعيل Automatically manage signing بيخلي Xcode يدير التوقيع وشهادات الأجهزة نيابةً عنك."}, {"id": 240, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What does the Network Link Conditioner (part of Additional Tools for Xcode) help simulate?", "options": {"A": "Low battery only", "B": "Low memory only", "C": "CPU throttling only", "D": "Poor or specific network conditions (like 3G or high latency) to test app behavior"}, "correct": "D", "explanation": "Network Link Conditioner بيحاكي ظروف شبكة سيئة أو معينة عشان تختبر سلوك التطبيق."}, {"id": 241, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What is the purpose of Image Literal / Color Literal in Xcode's source editor?", "options": {"A": "They only work in Playgrounds", "B": "They are only used in Objective-C", "C": "They let you pick an image or color visually, inline in the code editor", "D": "They replace the need for Assets.xcassets"}, "correct": "C", "explanation": "Image Literal / Color Literal بيسمحولك تختار صورة أو لون بصريًا جوه محرر الكود مباشرة."}, {"id": 242, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "When you write a `///` documentation comment above a function, what benefit do you get?", "options": {"A": "None, it's just a regular comment", "B": "It becomes a breakpoint", "C": "The comment appears formatted in Quick Help when you or others option-click the function", "D": "It disables the function"}, "correct": "C", "explanation": "التعليق /// بيخلي التوثيق يظهر منسق في الـ Quick Help لما حد يعمل Option-click على الدالة."}, {"id": 243, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What does Xcode do when you Option-click on a symbol in your code?", "options": {"A": "Deletes the symbol", "B": "Opens Instruments", "C": "Shows a Quick Help popover with its documentation", "D": "Runs the app"}, "correct": "C", "explanation": "الـ Option-click على رمز في الكود بيوريك نافذة Quick Help فيها توثيق الرمز ده."}, {"id": 244, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What is the purpose of having multiple tabs open in a single Xcode window?", "options": {"A": "To create multiple targets", "B": "To manage multiple Git repositories only", "C": "To run multiple simulators", "D": "To view and edit different files/areas of the project without opening separate windows"}, "correct": "D", "explanation": "التابات المتعددة بتسمحلك تشتغل على أكتر من ملف/منطقة في المشروع من غير ما تفتح نوافذ منفصلة."}, {"id": 245, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What does Command-clicking on a symbol usually let you do?", "options": {"A": "Rename the file", "B": "Open the simulator", "C": "Delete the symbol", "D": "Jump to that symbol's definition"}, "correct": "D", "explanation": "الـ Command-click على رمز بيوديك مباشرة لمكان تعريفه (definition)."}, {"id": 246, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What is the purpose of the \"Environment Overrides\" button in the canvas/debug bar when running a SwiftUI app?", "options": {"A": "Change the build settings permanently", "B": "Manage breakpoints", "C": "Change the app's bundle ID", "D": "Temporarily change things like Dynamic Type size, color scheme, or locale while the app runs, without changing code"}, "correct": "D", "explanation": "زرار Environment Overrides بيخليك تغيّر حاجات زي حجم الخط أو الوضع الليلي أو اللغة مؤقتًا وقت التشغيل من غير تعديل كود."}, {"id": 247, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What does switching the \"Appearance\" (Light/Dark) in the SwiftUI preview canvas let you check?", "options": {"A": "The app's file size", "B": "The build time", "C": "Memory usage", "D": "How your view looks in Light Mode vs Dark Mode"}, "correct": "D", "explanation": "تغيير الـ Appearance في الـ preview بيوريك شكل الـ view في الوضع الفاتح مقابل الداكن."}, {"id": 248, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "In a multiplatform Xcode project (iOS + macOS in one), what does sharing code between targets typically require?", "options": {"A": "Using shared Swift files/frameworks, with platform-specific code isolated using conditionals like `#if os(iOS)`", "B": "Only works with SwiftUI", "C": "It's not possible", "D": "Writing completely separate code for each platform always"}, "correct": "A", "explanation": "مشاركة الكود بين المنصات بتتم عن طريق ملفات/فريمووركات مشتركة، مع عزل الكود الخاص بمنصة معينة بشروط زي #if os(iOS)."}, {"id": 249, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What is the purpose of the \"Keychain Sharing\" capability?", "options": {"A": "Manages Git credentials only", "B": "Speeds up builds", "C": "Allows your app (and related apps from the same developer) to share credentials/secrets securely", "D": "Manages UI colors"}, "correct": "C", "explanation": "Keychain Sharing بتسمح لتطبيقاتك (من نفس المطور) تشارك بيانات اعتماد بأمان."}, {"id": 250, "section": 0, "section_name_en": "Xcode Developer Tools", "section_name_ar": "أدوات Xcode", "question": "What does clicking the small triangle disclosure arrow next to a group in the Project Navigator do?", "options": {"A": "Expands or collapses the group to show/hide its nested files", "B": "Adds a breakpoint", "C": "Runs the file", "D": "Deletes the group"}, "correct": "A", "explanation": "دوسة السهم الصغير بتوسّع أو تقفل المجموعة عشان تظهر أو تخفي الملفات اللي جواها."}, {"id": 251, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What does `typealias` do in Swift?", "options": {"A": "Creates a completely new type", "B": "Creates an alternative name for an existing type", "C": "Deletes a type", "D": "Converts a class to a struct"}, "correct": "B", "explanation": "بيدّي اسم بديل لنوع موجود بالفعل من غير ما يعمل نوع جديد فعليًا."}, {"id": 252, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "How do you write a multi-line string literal in Swift?", "options": {"A": "Using triple single-quotes", "B": "Multi-line strings aren't supported", "C": "Using triple double-quotes (`\"\"\"...\"\"\"`)", "D": "Using square brackets"}, "correct": "C", "explanation": "بتكتبها بعلامات اقتباس مزدوجة ثلاثية \"\"\"...\"\"\"."}, {"id": 253, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What is the difference between the `..<` and `...` range operators?", "options": {"A": "`...` excludes the lower bound", "B": "`..<` excludes the upper bound, `...` includes it", "C": "`..<` only works with strings", "D": "They are identical"}, "correct": "B", "explanation": "..< بتستثني الحد الأعلى، أما ... فبتضمّه."}, {"id": 254, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What does `stride(from:to:by:)` produce?", "options": {"A": "A dictionary", "B": "An array of strings", "C": "A sequence of values stepping by a given amount between a start and end", "D": "A single random number"}, "correct": "C", "explanation": "stride بتنتج سلسلة قيم بتزيد بخطوة معينة بين بداية ونهاية."}, {"id": 255, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What is the difference between `[Int?]` and `[Int]?`?", "options": {"A": "`[Int?]` is an array whose elements may be nil; `[Int]?` is an optional array that may itself be nil", "B": "They are exactly the same", "C": "`[Int]?` is invalid syntax", "D": "`[Int?]` is invalid syntax"}, "correct": "A", "explanation": "[Int?] هي array عناصرها ممكن تكون nil، أما [Int]? فهي array نفسها ممكن تكون nil كلها."}, {"id": 256, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What does `dict[\"key\", default: 0]` do when the key doesn't exist?", "options": {"A": "Returns the provided default value instead of an optional", "B": "Throws an error", "C": "Adds the key automatically forever", "D": "Crashes the app"}, "correct": "A", "explanation": "بترجع القيمة الافتراضية اللي انت حددتها بدل ما ترجع optional."}, {"id": 257, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What does `compactMap` do differently from `map`?", "options": {"A": "It's identical to map", "B": "It only works on strings", "C": "It sorts the results", "D": "It also removes nil results after transforming, returning non-optional elements"}, "correct": "D", "explanation": "compactMap زي map بس كمان بتشيل نتايج الـ nil وترجع عناصر مش optional."}, {"id": 258, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What does `flatMap` do on a nested collection (like an array of arrays)?", "options": {"A": "Flattens the nested collections into a single-level collection while transforming", "B": "Sorts elements", "C": "Removes duplicates only", "D": "Nothing special"}, "correct": "A", "explanation": "flatMap بتدمج الـ collections المتداخلة في مستوى واحد أثناء التحويل."}, {"id": 259, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What does the `Sequence` protocol represent?", "options": {"A": "A type that can produce a sequence of values to iterate over one at a time", "B": "Only arrays", "C": "A type of closure", "D": "Only strings"}, "correct": "A", "explanation": "الـ Sequence هي نوع بيقدر ينتج سلسلة قيم تتلف عليها عنصر عنصر."}, {"id": 260, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What must a type conform to in order to support index-based subscripting and reliable iteration guarantees, building on Sequence?", "options": {"A": "`Codable`", "B": "`Error`", "C": "`Collection`", "D": "`AnyObject`"}, "correct": "C", "explanation": "Collection هو البروتوكول اللي بيدعم subscript والتكرار الموثوق بالإنديكس، وبيبني على Sequence."}, {"id": 261, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What does conforming to `Comparable` allow you to do?", "options": {"A": "Make the type Hashable automatically", "B": "Encode to JSON", "C": "Convert between types", "D": "Compare instances using operators like `<` and `>`"}, "correct": "D", "explanation": "الالتزام بـ Comparable بيخليك تقارن instances باستخدام < و>."}, {"id": 262, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What does the `Equatable` protocol let you do?", "options": {"A": "Convert to a string", "B": "Make a type immutable", "C": "Sort a collection automatically", "D": "Compare two instances for equality using `==`"}, "correct": "D", "explanation": "Equatable بيخليك تقارن بين اتنين instances بمساواة ==."}, {"id": 263, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "Why would a custom type need to conform to `Hashable`?", "options": {"A": "To be printed to the console", "B": "To be usable as a dictionary key or stored in a Set", "C": "To be compared with `<`", "D": "To support closures"}, "correct": "B", "explanation": "لازم تلتزم بـ Hashable عشان تقدر تستخدم النوع كمفتاح dictionary أو تحطه في Set."}, {"id": 264, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What does conforming to `CustomStringConvertible` let you customize?", "options": {"A": "The type's initializer", "B": "The `description` property used when printing the instance", "C": "The type's memory layout", "D": "The type's access control"}, "correct": "B", "explanation": "CustomStringConvertible بتخليك تخصص خاصية description اللي بتظهر لما تطبع الـ instance."}, {"id": 265, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What is the `Error` protocol used for in Swift?", "options": {"A": "Marking a type as something that can be thrown to represent a failure", "B": "Declaring closures", "C": "Declaring optionals", "D": "Declaring generics"}, "correct": "A", "explanation": "بروتوكول Error بيستخدم لتعليم نوع إنه ممكن يترمى كخطأ يعبّر عن فشل."}, {"id": 266, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What does Swift's `Result<Success, Failure>` type represent?", "options": {"A": "A tuple of two values always", "B": "Either a success value or a failure error, one or the other", "C": "Only success values", "D": "Only error values"}, "correct": "B", "explanation": "Result<Success, Failure> بيمثل إما قيمة نجاح أو خطأ فشل، واحد من الاتنين بس."}, {"id": 267, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What does a `defer` block do?", "options": {"A": "Only runs on errors", "B": "Delays the entire function forever", "C": "Schedules code to run just before the current scope exits, regardless of how it exits", "D": "Runs code immediately"}, "correct": "C", "explanation": "defer بتجدول كود يتنفذ قبل ما الـ scope الحالي يخرج، مهما كانت طريقة الخروج."}, {"id": 268, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What does `lazy var` mean?", "options": {"A": "The property's initial value isn't computed until it's first accessed", "B": "The property is computed every time it's accessed", "C": "The property can't be a struct member", "D": "The property is immutable"}, "correct": "A", "explanation": "lazy var معناها إن القيمة المبدئية للـ property متتحسبش غير أول مرة توصلها."}, {"id": 269, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What are \"nested types\" in Swift?", "options": {"A": "A kind of closure", "B": "Types that inherit from multiple classes", "C": "Types defined inside another type's body, useful for organizing related functionality", "D": "Types stored inside arrays only"}, "correct": "C", "explanation": "الأنواع المتداخلة هي أنواع متعرّفة جوه جسم نوع تاني، مفيدة لتنظيم الوظائف المرتبطة."}, {"id": 270, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What is a custom subscript used for?", "options": {"A": "Managing memory", "B": "Declaring a new function", "C": "Allowing instances to be accessed using `instance[index]` syntax, like arrays and dictionaries", "D": "Creating an enum"}, "correct": "C", "explanation": "الـ subscript المخصص بيسمح بالوصول للـ instance بصيغة instance[index] زي الـ arrays والـ dictionaries."}, {"id": 271, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What does operator overloading allow you to do?", "options": {"A": "Define custom behavior for operators like `+` for your own types", "B": "Change Swift's syntax rules", "C": "Rename existing types", "D": "Create new keywords"}, "correct": "A", "explanation": "تحميل العوامل (operator overloading) بيخليك تعرّف سلوك مخصص لعوامل زي + مع أنواعك."}, {"id": 272, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What is an `inout` parameter used for?", "options": {"A": "Passing a parameter that the function can modify, with changes reflected back at the call site", "B": "Passing multiple values at once", "C": "Making a parameter optional", "D": "Making a parameter constant"}, "correct": "A", "explanation": "inout parameter بتسمح للفنكشن تعدّل القيمة، والتعديل ينعكس في مكان النداء."}, {"id": 273, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What is a variadic parameter, e.g., `func sum(_ numbers: Int...)`?", "options": {"A": "A parameter that can never be omitted", "B": "An optional parameter", "C": "A parameter that only accepts one value", "D": "A parameter that accepts zero or more values of the same type, treated as an array inside the function"}, "correct": "D", "explanation": "الـ variadic parameter بتقبل صفر أو أكتر من القيم من نفس النوع، وبتتعامل معاها كـ array جوه الفنكشن."}, {"id": 274, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "How can a Swift function return multiple values at once?", "options": {"A": "By using a global variable only", "B": "By returning a tuple", "C": "By throwing an error", "D": "It's not possible"}, "correct": "B", "explanation": "بترجع القيم المتعددة عن طريق tuple."}, {"id": 275, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What is a raw value in an enum, e.g., `enum Direction: Int { case north = 0 }`?", "options": {"A": "A computed property", "B": "A default underlying value automatically or explicitly associated with each case", "C": "A closure", "D": "An associated value with a different name"}, "correct": "B", "explanation": "الـ raw value هي قيمة أساسية مرتبطة تلقائيًا أو صراحة بكل case في enum."}, {"id": 276, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What does conforming an enum to `CaseIterable` provide?", "options": {"A": "An automatically generated `allCases` collection of every case", "B": "Automatic Codable support", "C": "Automatic Comparable support", "D": "Nothing extra"}, "correct": "A", "explanation": "الالتزام بـ CaseIterable بيديك مجموعة allCases مُولّدة تلقائيًا لكل الحالات."}, {"id": 277, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What does a `where` clause in a `switch case` allow?", "options": {"A": "Skipping the switch entirely", "B": "Declaring a new type", "C": "Adding an extra condition that must also be true for that case to match", "D": "Only works with numbers"}, "correct": "C", "explanation": "الـ where clause بتضيف شرط إضافي لازم يتحقق كمان عشان الـ case يتطابق."}, {"id": 278, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "Can Swift's `switch` match against ranges, like `case 1...5:`?", "options": {"A": "Only for String types", "B": "Yes, ranges can be used directly as case patterns", "C": "No, only exact values are allowed", "D": "Only with `if` statements"}, "correct": "B", "explanation": "أيوه، الـ switch في Swift بيقدر يطابق مدى (ranges) مباشرة كـ case pattern."}, {"id": 279, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What does `fallthrough` do inside a switch case?", "options": {"A": "Continues execution into the next case's code, which Swift doesn't do automatically", "B": "Restarts the switch", "C": "Causes a compiler error always", "D": "Exits the switch immediately"}, "correct": "A", "explanation": "fallthrough بيكمّل التنفيذ لحالة الـ case اللي بعدها، وده حاجة Swift مبتعملهاش تلقائيًا."}, {"id": 280, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "Why would you mark an enum as `indirect`?", "options": {"A": "To allow it to have a case with an associated value of the same enum type (recursive enums)", "B": "To make it a class", "C": "To prevent it from being used in a switch", "D": "To make its cases computed"}, "correct": "A", "explanation": "بتحط indirect عشان تسمح لـ enum يكون عنده case بقيمة مرتبطة من نفس نوع الـ enum (recursive)."}, {"id": 281, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What does the `final` keyword do when applied to a class or method?", "options": {"A": "Prevents the class from being subclassed, or the method from being overridden", "B": "Makes the class immutable", "C": "Deletes the class after use", "D": "Makes the method static"}, "correct": "A", "explanation": "final بتمنع الكلاس من إنه يترث منه حد، أو الميثود من إنها تتعمللها override."}, {"id": 282, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What is the difference between a designated initializer and a convenience initializer?", "options": {"A": "A designated initializer fully initializes all properties directly; a convenience initializer calls another initializer within the same class", "B": "They are identical", "C": "Designated initializers are only for structs", "D": "Convenience initializers can't call other initializers"}, "correct": "A", "explanation": "الـ designated initializer بيهيّئ كل الخصائص مباشرة، أما الـ convenience فبينادي init تاني جوه نفس الكلاس."}, {"id": 283, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What does marking an initializer as `required` mean?", "options": {"A": "Every subclass must implement that initializer", "B": "The initializer only works with structs", "C": "The initializer can never be called", "D": "The initializer is optional"}, "correct": "A", "explanation": "required معناها إن أي subclass لازم تنفذ الـ initializer ده."}, {"id": 284, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What does `Self` (capital S) refer to inside a type's method?", "options": {"A": "It refers to the superclass", "B": "It's identical to a global variable", "C": "The current instance itself, same as lowercase self", "D": "The dynamic type, useful for returning the type in protocols/inheritance contexts"}, "correct": "D", "explanation": "Self (بحرف كبير) بيشير للنوع الديناميكي، مفيد لما ترجع النوع في سياقات البروتوكولات والوراثة."}, {"id": 285, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What is the difference between an instance method and a `static`/type method?", "options": {"A": "They are the same", "B": "Instance methods must be private", "C": "Instance methods operate on a specific instance; type methods belong to and operate on the type itself", "D": "Type methods can't access any properties"}, "correct": "C", "explanation": "instance method بتشتغل على instance معين، أما static/type method فبتخص النوع نفسه."}, {"id": 286, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What is an `ArraySlice` typically the result of?", "options": {"A": "Merging two arrays", "B": "Converting an array to a set", "C": "Taking a contiguous subrange of an existing array without copying all the data immediately", "D": "Sorting an array"}, "correct": "C", "explanation": "ArraySlice غالبًا نتيجة أخذ جزء متجاور من array موجود من غير نسخ البيانات كلها فورًا."}, {"id": 287, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What does merging two dictionaries with `merge(_:uniquingKeysWith:)` require you to specify?", "options": {"A": "Nothing extra", "B": "How to resolve conflicts when the same key exists in both dictionaries", "C": "A default value only", "D": "A sorting order"}, "correct": "B", "explanation": "دمج dictionaryين بـ merge(_:uniquingKeysWith:) بيحتاج تحدد إزاي تحل التعارض لو نفس المفتاح موجود في الاتنين."}, {"id": 288, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What does the `intersection` method on two Sets return?", "options": {"A": "Elements only in the first set", "B": "Elements present in either set", "C": "An empty set always", "D": "Elements present in both sets"}, "correct": "D", "explanation": "intersection بترجع العناصر الموجودة في الاتنين الـ Sets مع بعض."}, {"id": 289, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What do `startIndex` and `endIndex` represent for a String?", "options": {"A": "Random access positions", "B": "The first character's index and the index just past the last character", "C": "Unicode values", "D": "The string's length as an Int"}, "correct": "B", "explanation": "startIndex وendIndex بيمثلوا إنديكس أول حرف والإنديكس اللي بعد آخر حرف."}, {"id": 290, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What does Swift's `Character` type represent?", "options": {"A": "A single byte", "B": "Always a single Unicode scalar exactly", "C": "A single extended grapheme cluster (what a person perceives as one letter or symbol)", "D": "A String containing one word"}, "correct": "C", "explanation": "Character بيمثل عنقود جرافيم ممتد (اللي الشخص بيدركه كحرف أو رمز واحد)."}, {"id": 291, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What keyword marks a function as asynchronous in modern Swift concurrency?", "options": {"A": "`defer`", "B": "`throws` only", "C": "`async`", "D": "`lazy`"}, "correct": "C", "explanation": "async هي الكلمة المفتاحية اللي بتعلّم إن الفنكشن غير متزامنة."}, {"id": 292, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What does `await` do when calling an async function?", "options": {"A": "Immediately crashes if the function is slow", "B": "Suspends execution at that point until the async operation completes, without blocking the thread", "C": "Cancels the function", "D": "Converts the function to synchronous permanently"}, "correct": "B", "explanation": "await بتوقف التنفيذ عند النقطة دي لحد ما العملية غير المتزامنة تخلص، من غير ما تعطل الـ thread."}, {"id": 293, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What is a `Task { }` used for in Swift concurrency?", "options": {"A": "Declaring a new class", "B": "Declaring a protocol", "C": "Creating a new unit of asynchronous work that can run concurrently", "D": "Creating a breakpoint"}, "correct": "C", "explanation": "Task {} بتنشئ وحدة عمل غير متزامنة جديدة تقدر تشتغل بالتوازي."}, {"id": 294, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What does marking a closure parameter `@escaping` mean?", "options": {"A": "The closure may be called after the function it was passed to has already returned (e.g., stored or used asynchronously)", "B": "The closure is automatically retained forever with no risk", "C": "The closure can never be called", "D": "The closure must run synchronously only"}, "correct": "A", "explanation": "@escaping معناها إن الـ closure ممكن تتنادى بعد ما الفنكشن اللي استلمها يكون خلص، زي تخزينها أو استخدامها لاحقًا."}, {"id": 295, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What is a capture list like `[weak self]` in a closure used for?", "options": {"A": "Declaring the closure's return type", "B": "Avoiding a strong reference cycle by capturing `self` weakly inside the closure", "C": "Making the closure run faster", "D": "It's required for every closure"}, "correct": "B", "explanation": "[weak self] بتستخدمها عشان تتجنب حلقة مراجع قوية بمسك self بضعف جوه الـ closure."}, {"id": 296, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What commonly causes a retain cycle involving closures?", "options": {"A": "Using optional binding", "B": "Using structs instead of classes", "C": "Using `let` instead of `var`", "D": "A closure stored as a property strongly captures `self`, while `self` also strongly holds the closure"}, "correct": "D", "explanation": "غالبًا سببها إن closure متخزنة كـ property بتمسك self بقوة، وself كمان بيمسك الـ closure بقوة."}, {"id": 297, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What does conforming a type to `Codable` provide?", "options": {"A": "Automatic Hashable conformance only", "B": "Automatic Comparable conformance", "C": "Nothing without extra code", "D": "The ability to encode to and decode from formats like JSON, combining Encodable and Decodable"}, "correct": "D", "explanation": "الالتزام بـ Codable بيديك إمكانية التحويل من/إلى صيغ زي JSON، بيجمع بين Encodable وDecodable."}, {"id": 298, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What does `JSONDecoder().decode(_:from:)` do?", "options": {"A": "Converts a Swift type into JSON data", "B": "Deletes JSON data", "C": "Converts JSON data into a Swift type that conforms to Decodable", "D": "Validates JSON syntax only"}, "correct": "C", "explanation": "JSONDecoder().decode(_:from:) بتحول بيانات JSON لنوع Swift ملتزم بـ Decodable."}, {"id": 299, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What is the default access level for a declaration in Swift if you don't specify one?", "options": {"A": "`public`", "B": "`open`", "C": "`private`", "D": "`internal`"}, "correct": "D", "explanation": "المستوى الافتراضي للوصول لو محددتش حاجة هو internal."}, {"id": 300, "section": 1, "section_name_en": "Swift Programming Language", "section_name_ar": "لغة Swift", "question": "What is the key difference between `open` and `public` access levels?", "options": {"A": "`open` allows subclassing/overriding outside the defining module, while `public` does not", "B": "`public` is more restrictive than `private` only", "C": "`open` only applies to structs", "D": "They are identical"}, "correct": "A", "explanation": "الفرق إن open بتسمح بالوراثة والـ override برا الموديول المعرّف فيه، أما public فلأ."}, {"id": 301, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `@AppStorage` do?", "options": {"A": "Stores large files", "B": "Persists a simple value automatically to UserDefaults and keeps a view in sync with it", "C": "Stores data in iCloud automatically", "D": "Stores data only in memory"}, "correct": "B", "explanation": "بتخزن قيمة بسيطة تلقائيًا في UserDefaults وتخلي الـ view متزامن معاها."}, {"id": 302, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What is `@FocusState` used for?", "options": {"A": "Programmatically reading or setting which input field currently has keyboard focus", "B": "Managing navigation", "C": "Storing app-wide settings", "D": "Managing animations"}, "correct": "A", "explanation": "@FocusState بتستخدمها عشان تقرأ أو تحدد أي حقل إدخال معاه تركيز الكيبورد دلوقتي."}, {"id": 303, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `@ScaledMetric` help you do?", "options": {"A": "Scale a custom numeric value (like spacing) according to the user's Dynamic Type setting", "B": "Scale images only", "C": "Scale network requests", "D": "Scale the whole app window"}, "correct": "A", "explanation": "@ScaledMetric بتساعدك تكبّر/تصغّر قيمة رقمية مخصصة (زي مسافة) حسب إعداد Dynamic Type بتاع المستخدم."}, {"id": 304, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "How do you read the current color scheme (light/dark) inside a SwiftUI view?", "options": {"A": "`@State var colorScheme`", "B": "`@Environment(\\.colorScheme) var colorScheme`", "C": "It can't be read", "D": "`UIScreen.main.colorScheme`"}, "correct": "B", "explanation": "بتقرأها بـ @Environment(\\.colorScheme) var colorScheme."}, {"id": 305, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does the `.preferredColorScheme()` modifier do?", "options": {"A": "Changes the device's system-wide setting permanently", "B": "Only works in Xcode previews", "C": "Deletes dark mode support", "D": "Forces a view (and its subviews) to use a specific light/dark appearance, overriding the system setting"}, "correct": "D", "explanation": ".preferredColorScheme() بتجبر view (وأولاده) يستخدموا مظهر فاتح/داكن معين، متجاوزة إعداد النظام."}, {"id": 306, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "Which view lets users swipe between multiple pages, often with a tab bar?", "options": {"A": "`TabView`", "B": "`List`", "C": "`ScrollView`", "D": "`Form`"}, "correct": "A", "explanation": "TabView بيخلي المستخدم يتنقل بين صفحات متعددة، غالبًا بشريط تابات."}, {"id": 307, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "Which view enables scrollable content that doesn't fit on screen?", "options": {"A": "`NavigationLink`", "B": "`Divider`", "C": "`ScrollView`", "D": "`Spacer`"}, "correct": "C", "explanation": "ScrollView بتفعّل محتوى قابل للسكرول لو مش لاقي مكانه في الشاشة."}, {"id": 308, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What is `LazyVGrid` used for?", "options": {"A": "Arranging items in a single vertical stack", "B": "Arranging items horizontally only", "C": "Creating a navigation stack", "D": "Arranging items in a grid layout with columns defined by `GridItem`, loading lazily"}, "correct": "D", "explanation": "LazyVGrid بتستخدم لترتيب عناصر في شبكة بأعمدة معرّفة بـ GridItem، وبتحمّل بكسل لما تحتاجها."}, {"id": 309, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `GridItem` define within a `LazyVGrid`/`LazyHGrid`?", "options": {"A": "The sizing/behavior of a column (or row) in the grid", "B": "The number of taps needed", "C": "The color of the grid", "D": "The animation speed"}, "correct": "A", "explanation": "GridItem بتحدد حجم/سلوك العمود (أو الصف) جوه الشبكة."}, {"id": 310, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "How would you show an SF Symbol icon in SwiftUI?", "options": {"A": "`Icon(\"star\")`", "B": "`Symbol.star`", "C": "`Image(systemName: \"star.fill\")`", "D": "`SFSymbol(\"star\")`"}, "correct": "C", "explanation": "بتعرضه بـ Image(systemName: \"star.fill\")."}, {"id": 311, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `.accessibilityLabel()` provide?", "options": {"A": "A custom description read aloud by VoiceOver for that view", "B": "A visible text label always shown on screen", "C": "Nothing without extra setup", "D": "A tooltip only on macOS"}, "correct": "A", "explanation": ".accessibilityLabel() بتديك وصف مخصص يتقرأ بصوت VoiceOver لل view ده."}, {"id": 312, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does the `.searchable()` modifier add to a view?", "options": {"A": "A share sheet", "B": "A settings menu", "C": "A built-in search bar that filters or triggers a search on user input", "D": "A share button"}, "correct": "C", "explanation": ".searchable() بتضيف شريط بحث جاهز بيفلتر أو يشغّل بحث بناءً على إدخال المستخدم."}, {"id": 313, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `.refreshable {}` add to a scrollable view like a List?", "options": {"A": "Auto-refresh every second", "B": "Pull-to-refresh gesture support that runs the given async action", "C": "Nothing visible", "D": "A refresh button in the toolbar only"}, "correct": "B", "explanation": ".refreshable {} بتضيف خاصية السحب للتحديث اللي بتنفذ الأكشن غير المتزامن اللي بتحدده."}, {"id": 314, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `.swipeActions()` let you add to a list row?", "options": {"A": "A drag-and-drop reorder handle only", "B": "A context menu", "C": "Buttons revealed by swiping the row, like delete or archive actions", "D": "A navigation link"}, "correct": "C", "explanation": ".swipeActions() بتضيف أزرار تظهر لما تسحب صف القائمة، زي حذف أو أرشفة."}, {"id": 315, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `.contextMenu {}` provide?", "options": {"A": "A navigation bar", "B": "A menu that appears on long-press/right-click with custom actions", "C": "A search bar", "D": "A permanent toolbar"}, "correct": "B", "explanation": ".contextMenu {} بتوفر قائمة تظهر بالضغط المطول/الزرار اليمين فيها أكشنز مخصصة."}, {"id": 316, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What is `matchedGeometryEffect` used for?", "options": {"A": "Adding a shadow effect", "B": "Aligning text", "C": "Adding padding", "D": "Creating smooth, shared-element-style transitions between two views that represent the \"same\" element"}, "correct": "D", "explanation": "matchedGeometryEffect بيستخدم لعمل انتقال ناعم بين views شكلها إنها 'نفس' العنصر."}, {"id": 317, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `@Namespace` provide, often used alongside `matchedGeometryEffect`?", "options": {"A": "A unique identifier space to match views across an animation", "B": "A way to group files", "C": "A layout container", "D": "A type of environment object"}, "correct": "A", "explanation": "@Namespace بيديك مساحة معرّفات فريدة تربط الـ views مع بعض أثناء الأنيميشن."}, {"id": 318, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What is a `PreferenceKey` used for in SwiftUI?", "options": {"A": "Declaring a protocol", "B": "Storing user settings permanently", "C": "Passing data up from a child view to an ancestor view", "D": "Declaring a State variable"}, "correct": "C", "explanation": "PreferenceKey بتستخدم لتمرير بيانات من view ابن لأصل فوقه."}, {"id": 319, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `.overlay()` do differently from `.background()`?", "options": {"A": "It places content on top of the view instead of behind it", "B": "It's identical to background", "C": "It only works with images", "D": "It removes the view"}, "correct": "A", "explanation": ".overlay() بتحط المحتوى فوق الـ view بدل ما تحطه ورا زي .background()."}, {"id": 320, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `.clipShape()` do?", "options": {"A": "Crops a view's content to a specified shape, like a Circle", "B": "Adds a border", "C": "Rotates the view", "D": "Deletes the view"}, "correct": "A", "explanation": ".clipShape() بتقص محتوى الـ view على شكل معين زي دايرة."}, {"id": 321, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `.mask()` do?", "options": {"A": "Hides the view completely", "B": "Adds a password field", "C": "Uses another view's alpha/shape as a mask to control what parts of a view are visible", "D": "Encrypts the view"}, "correct": "C", "explanation": ".mask() بتستخدم شكل/شفافية view تاني كقناع يتحكم في أجزاء الـ view الظاهرة."}, {"id": 322, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `.rotationEffect()` do?", "options": {"A": "Rotates a view by a specified angle", "B": "Resizes a view", "C": "Moves a view", "D": "Fades a view"}, "correct": "A", "explanation": ".rotationEffect() بتدور الـ view بزاوية محددة."}, {"id": 323, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `.offset(x:y:)` do?", "options": {"A": "Changes a view's size", "B": "Changes a view's color", "C": "Shifts a view's position without affecting the layout of surrounding views", "D": "Rotates a view"}, "correct": "C", "explanation": ".offset(x:y:) بتحرك مكان الـ view من غير ما تأثر على تخطيط اللي حواليها."}, {"id": 324, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `.zIndex()` control?", "options": {"A": "The view's font size", "B": "The stacking order of overlapping views (which appears in front)", "C": "The view's corner radius", "D": "The view's opacity"}, "correct": "B", "explanation": ".zIndex() بتتحكم في ترتيب التراكب بين الـ views المتداخلة (مين قدام)."}, {"id": 325, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What is a custom `ViewModifier` used for?", "options": {"A": "Creating a new data model", "B": "Packaging a reusable set of modifiers/styling into a single, reusable unit", "C": "Fetching network data", "D": "Managing navigation"}, "correct": "B", "explanation": "ViewModifier مخصص بيستخدم لتجميع مجموعة تعديلات/تنسيقات قابلة لإعادة الاستخدام في وحدة واحدة."}, {"id": 326, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `@ViewBuilder` allow you to do when applied to a function or computed property?", "options": {"A": "Write multiple SwiftUI views/conditionals inside it as if writing a normal view body", "B": "Declare a class", "C": "Fetch data asynchronously", "D": "Declare a State variable"}, "correct": "A", "explanation": "@ViewBuilder بيخليك تكتب أكتر من view/شرط جوه function أو computed property زي ما بتكتب body عادي."}, {"id": 327, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `Group` do in SwiftUI?", "options": {"A": "Creates a new screen", "B": "Adds a visible border around child views", "C": "Combines multiple views together without adding any layout of its own, useful for applying modifiers to several views at once", "D": "Arranges views in a grid"}, "correct": "C", "explanation": "Group بتجمع أكتر من view مع بعض من غير ما تضيف أي تخطيط خاص بيها، مفيدة لتطبيق تعديلات على عدة views مرة واحدة."}, {"id": 328, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "When would you use `AnyView`?", "options": {"A": "To improve performance always", "B": "Every single time you create a view", "C": "To type-erase views of different concrete types so they can be used interchangeably, e.g., in an array", "D": "To create animations"}, "correct": "C", "explanation": "بتستخدم AnyView عشان تعمل type-erasure لـ views من أنواع مختلفة عشان تستخدمهم مع بعض، زي في array."}, {"id": 329, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `EmptyView` represent?", "options": {"A": "A view that renders nothing, useful as a placeholder in conditional view builders", "B": "A loading spinner", "C": "A crashed view", "D": "A hidden button"}, "correct": "A", "explanation": "EmptyView بتمثل view مبيرندرش أي حاجة، مفيدة كـ placeholder جوه شروط الـ view builder."}, {"id": 330, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `.redacted(reason: .placeholder)` do?", "options": {"A": "Deletes the content", "B": "Shows a blurred/placeholder version of content, often used for loading states", "C": "Adds a watermark", "D": "Encrypts the content"}, "correct": "B", "explanation": ".redacted(reason: .placeholder) بتعرض نسخة مموّهة/placeholder من المحتوى، غالبًا لحالات التحميل."}, {"id": 331, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `.transition()` define?", "options": {"A": "How a view animates in and out when it's added or removed from the view hierarchy", "B": "How a view is styled permanently", "C": "How data is fetched", "D": "How a view scrolls"}, "correct": "A", "explanation": ".transition() بتحدد إزاي الـ view بتتحرك دخول وخروج لما تتضاف أو تتشال من شجرة الـ views."}, {"id": 332, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `.fullScreenCover()` do, compared to `.sheet()`?", "options": {"A": "Presents a modal that covers the entire screen, without the default swipe-down partial reveal of a sheet", "B": "It only works on iPad", "C": "It's identical to `.sheet()`", "D": "It presents an alert"}, "correct": "A", "explanation": ".fullScreenCover() بتعرض modal بيغطي الشاشة كلها، من غير السحب الجزئي الافتراضي بتاع .sheet()."}, {"id": 333, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `.confirmationDialog()` show?", "options": {"A": "A navigation link", "B": "A search bar", "C": "A simple text alert only", "D": "An action-sheet-style set of options for the user to choose from before confirming an action"}, "correct": "D", "explanation": ".confirmationDialog() بتعرض مجموعة خيارات بأسلوب action sheet قبل ما المستخدم يأكد أكشن معين."}, {"id": 334, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What is the `.toolbar {}` modifier used for?", "options": {"A": "Adding buttons or items to the navigation bar or toolbar area of a view", "B": "Adding a border", "C": "Adding a background color", "D": "Adding padding"}, "correct": "A", "explanation": ".toolbar {} بتستخدم لإضافة أزرار أو عناصر لشريط التنقل أو التولبار بتاع الـ view."}, {"id": 335, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `ToolbarItem(placement:)` let you specify?", "options": {"A": "The item's font", "B": "The item's animation", "C": "The item's color", "D": "Where a toolbar item should appear, like leading, trailing, or principal"}, "correct": "D", "explanation": "ToolbarItem(placement:) بتحدد فين هيظهر عنصر التولبار، زي leading أو trailing أو principal."}, {"id": 336, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `.navigationTitle()` set?", "options": {"A": "The window's background color", "B": "The title shown in the navigation bar for that view", "C": "The app's name", "D": "The tab bar label"}, "correct": "B", "explanation": ".navigationTitle() بتحدد العنوان اللي بيظهر في شريط التنقل لل view ده."}, {"id": 337, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `.navigationBarTitleDisplayMode(.inline)` do?", "options": {"A": "Displays the navigation title in a smaller, inline style instead of the large title", "B": "Changes the title's color", "C": "Makes the title bold only", "D": "Hides the title completely"}, "correct": "A", "explanation": ".navigationBarTitleDisplayMode(.inline) بتعرض العنوان بشكل أصغر ومدمج بدل العنوان الكبير."}, {"id": 338, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `.listStyle()` let you customize?", "options": {"A": "The overall visual style of a List, like plain, grouped, or inset", "B": "The data inside the list", "C": "The list's scroll direction", "D": "The list's font size only"}, "correct": "A", "explanation": ".listStyle() بتخصص الشكل العام للـ List، زي plain أو grouped أو inset."}, {"id": 339, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `.buttonStyle()` let you customize?", "options": {"A": "Only the button's action", "B": "Only the button's text", "C": "The button's accessibility label only", "D": "The visual appearance and interaction behavior of Button views, like `.bordered` or `.plain`"}, "correct": "D", "explanation": ".buttonStyle() بتخصص شكل وسلوك تفاعل الأزرار، زي .bordered أو .plain."}, {"id": 340, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does the `.tint()` modifier generally control?", "options": {"A": "The accent color used by interactive elements within a view", "B": "The font family", "C": "The corner radius", "D": "The background color only"}, "correct": "A", "explanation": ".tint() بتتحكم عمومًا في اللون المميز للعناصر التفاعلية جوه الـ view."}, {"id": 341, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `ProgressView` display?", "options": {"A": "A list of tasks", "B": "A navigation link", "C": "A visual indicator of ongoing work, like a spinner or a progress bar", "D": "A search field"}, "correct": "C", "explanation": "ProgressView بتعرض مؤشر بصري لعمل جاري، زي سبينر أو progress bar."}, {"id": 342, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What is the difference between `.disabled()` and `.allowsHitTesting(false)`?", "options": {"A": "`.disabled()` only works on Text", "B": "`.disabled()` also visually indicates a disabled state (like graying out) for controls that support it, while `.allowsHitTesting` only blocks touch interaction without changing appearance", "C": "`.allowsHitTesting` disables the whole app", "D": "They are identical"}, "correct": "B", "explanation": ".disabled() كمان بتوري بصريًا حالة التعطيل (زي تلوين رمادي) للعناصر اللي بتدعم كده، أما .allowsHitTesting فبس بتمنع اللمس من غير ما تغيّر الشكل."}, {"id": 343, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `.ignoresSafeArea()` do?", "options": {"A": "Adds extra padding around the safe area", "B": "Allows a view's content to extend into areas normally reserved by the safe area, like behind the notch or home indicator", "C": "Disables scrolling", "D": "Hides the status bar permanently"}, "correct": "B", "explanation": ".ignoresSafeArea() بتخلي محتوى الـ view يمتد لمناطق الـ safe area العادية، زي ورا الـ notch أو مؤشر الهوم."}, {"id": 344, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What is the \"safe area\" in SwiftUI/iOS layout?", "options": {"A": "The whole screen including notches", "B": "Only the area behind the keyboard", "C": "The region of the screen not obscured by system UI like the status bar, notch, or home indicator", "D": "A debugging-only concept"}, "correct": "C", "explanation": "الـ safe area هي المنطقة من الشاشة اللي مش متغطية بعناصر النظام زي شريط الحالة أو الـ notch أو مؤشر الهوم."}, {"id": 345, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "How do you define a custom environment value using `EnvironmentKey`?", "options": {"A": "By subclassing `View`", "B": "It's not possible in SwiftUI", "C": "By using `@State`", "D": "By creating a type conforming to `EnvironmentKey` and extending `EnvironmentValues` with a computed property for it"}, "correct": "D", "explanation": "بتعرّف environment value مخصصة بعمل نوع يلتزم بـ EnvironmentKey وتوسّع EnvironmentValues بخاصية computed ليها."}, {"id": 346, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `.onChange(of:)` let you do?", "options": {"A": "Run code whenever a specified value changes", "B": "Delete a view when tapped", "C": "Add a new toolbar item", "D": "Change a view's color permanently"}, "correct": "A", "explanation": ".onChange(of:) بتخليك تنفذ كود كل ما قيمة معينة تتغير."}, {"id": 347, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `.onReceive()` let a view do?", "options": {"A": "React to values emitted by a Combine publisher", "B": "Receive taps only", "C": "Receive push notifications automatically", "D": "Receive files via drag and drop only"}, "correct": "A", "explanation": ".onReceive() بتخلي الـ view يتفاعل مع قيم جاية من Combine publisher."}, {"id": 348, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does the `@Published` property wrapper do inside an `ObservableObject` class?", "options": {"A": "Makes the property constant", "B": "Makes the property private", "C": "Marks a property so that changes to it automatically notify (publish to) any views observing that object", "D": "Publishes the property to the App Store"}, "correct": "C", "explanation": "@Published بتعلّم الخاصية إن أي تغيير فيها يبلّغ تلقائيًا أي views بتراقب الـ object ده."}, {"id": 349, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What does `.task(id:)` do differently from a plain `.task {}`?", "options": {"A": "It's identical to `.task {}`", "B": "It restarts the async task automatically whenever the given `id` value changes", "C": "It only works with Lists", "D": "It runs the task only once ever, ignoring changes"}, "correct": "B", "explanation": ".task(id:) بتعيد تشغيل المهمة غير المتزامنة تلقائيًا كل ما قيمة id المحددة تتغير."}, {"id": 350, "section": 2, "section_name_en": "SwiftUI View Building", "section_name_ar": "بناء الواجهات SwiftUI", "question": "What generally determines whether a SwiftUI view's `body` gets re-evaluated?", "options": {"A": "Only when the app restarts", "B": "Only when the user rotates the device", "C": "Random timing chosen by the system", "D": "A change in any `@State`, `@Binding`, `@ObservedObject`/`@StateObject`/`@EnvironmentObject` value that the view reads"}, "correct": "D", "explanation": "بيتحدد بأي تغيير في أي قيمة @State أو @Binding أو @ObservedObject/@StateObject/@EnvironmentObject الـ view بيقرأها."}];
+
+const state = {
+  filter: 'all',
+  index: 0,
+  answers: {}   // id -> selected letter
+};
+
+function pool(){
+  if(state.filter === 'all') return QUESTIONS;
+  const s = parseInt(state.filter, 10);
+  return QUESTIONS.filter(q => q.section === s);
+}
+
+function sectionLabel(idx){
+  return ["Xcode Developer Tools","Swift Programming Language","SwiftUI View Building"][idx];
+}
+
+function letters(){ return ["A","B","C","D"]; }
+
+function render(){
+  const p = pool();
+  if(state.index >= p.length) state.index = p.length - 1;
+  if(state.index < 0) state.index = 0;
+  const q = p[state.index];
+
+  document.getElementById('crumbSection').textContent = sectionLabel(q.section);
+  document.getElementById('crumbQ').textContent = 'Q' + q.id;
+  document.getElementById('qTag').textContent = `السؤال ${state.index+1} من ${p.length}`;
+  document.getElementById('questionText').textContent = ' ' + q.question;
+  document.getElementById('counterText').textContent = `${state.index+1} / ${p.length}`;
+
+  const wrap = document.getElementById('casesWrap');
+  wrap.innerHTML = '';
+  const answered = state.answers[q.id];
+
+  letters().forEach(L => {
+    const row = document.createElement('div');
+    row.className = 'case-row';
+    row.dataset.letter = L;
+    row.innerHTML = `<span class="kw">case</span><span class="letter">.${L}</span><span class="colon">:</span><span class="opt-text">${escapeHtml(q.options[L])}</span><span class="badge"></span>`;
+    if(answered){
+      row.classList.add('disabled');
+      if(L === q.correct){
+        row.classList.add('correct');
+        row.querySelector('.badge').textContent = '✓';
+      } else if(L === answered){
+        row.classList.add('wrong');
+        row.querySelector('.badge').textContent = '✗';
+      } else {
+        row.classList.add('muted');
+      }
+    } else {
+      row.addEventListener('click', () => selectAnswer(q, L));
+    }
+    wrap.appendChild(row);
+  });
+
+  const box = document.getElementById('explainBox');
+  if(answered){
+    box.hidden = false;
+    box.className = 'explain-box ' + (answered === q.correct ? 'correct-tone' : 'wrong-tone');
+    document.getElementById('explainText').textContent = q.explanation || 'الإجابة الصحيحة هي ' + q.correct + '.';
+  } else {
+    box.hidden = true;
+  }
+
+  document.getElementById('prevBtn').disabled = state.index === 0;
+  document.getElementById('nextBtn').textContent = (state.index === p.length-1) ? 'خلصنا ✓' : 'التالي ›';
+
+  updateStats();
+}
+
+function escapeHtml(s){
+  const d = document.createElement('div');
+  d.textContent = s;
+  return d.innerHTML;
+}
+
+function selectAnswer(q, letter){
+  if(state.answers[q.id]) return;
+  state.answers[q.id] = letter;
+  render();
+  if(letter !== q.correct){
+    const shell = document.querySelector('.editor-shell');
+    shell.animate([{transform:'translateX(0)'},{transform:'translateX(-6px)'},{transform:'translateX(6px)'},{transform:'translateX(0)'}], {duration:220});
+  }
+}
+
+function updateStats(){
+  const answeredIds = Object.keys(state.answers);
+  const total = answeredIds.length;
+  let correct = 0;
+  answeredIds.forEach(id => {
+    const q = QUESTIONS.find(x => x.id == id);
+    if(q && state.answers[id] === q.correct) correct++;
+  });
+  const wrong = total - correct;
+
+  document.getElementById('statAnswered').textContent = total;
+  document.getElementById('statCorrect').textContent = correct;
+  document.getElementById('statWrong').textContent = wrong;
+  document.getElementById('statPercent').textContent = total ? Math.round(correct/total*100) + '%' : '—';
+
+  document.getElementById('statusBuild').innerHTML =
+    `${total} / ${QUESTIONS.length} &nbsp;·&nbsp; <span class="ok">✓ ${correct}</span> <span class="bad">✗ ${wrong}</span>`;
+
+  document.getElementById('progressFill').style.width = (total / QUESTIONS.length * 100) + '%';
+}
+
+document.getElementById('prevBtn').addEventListener('click', () => {
+  if(state.index > 0){ state.index--; render(); }
+});
+document.getElementById('nextBtn').addEventListener('click', () => {
+  const p = pool();
+  if(state.index < p.length - 1){ state.index++; render(); }
+});
+
+document.getElementById('schemeTabs').addEventListener('click', (e) => {
+  const btn = e.target.closest('.tab');
+  if(!btn) return;
+  document.querySelectorAll('#schemeTabs .tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  state.filter = btn.dataset.filter;
+  state.index = 0;
+  render();
+});
+
+document.getElementById('resetBtn').addEventListener('click', () => {
+  if(confirm('هل تريد إعادة تعيين كل إجاباتك والبدء من جديد؟')){
+    state.answers = {};
+    state.index = 0;
+    render();
+  }
+});
+
+document.addEventListener('keydown', (e) => {
+  const k = e.key.toUpperCase();
+  if(['A','B','C','D'].includes(k)){
+    const p = pool();
+    const q = p[state.index];
+    if(q && !state.answers[q.id]) selectAnswer(q, k);
+  } else if(e.key === 'ArrowLeft'){
+    document.getElementById('prevBtn').click();
+  } else if(e.key === 'ArrowRight'){
+    document.getElementById('nextBtn').click();
+  }
+});
+
+render();
+</script>
+</body>
+</html>
